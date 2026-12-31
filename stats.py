@@ -154,15 +154,17 @@ GITCLEAR = [(10, 75), (20, 96), (30, 116), (40, 136), (50, 156), (60, 176), (70,
 
 def ranking(total, days):
     try:
-        others = [n for user, n in tunisia() if user.lower() != USER]
+        users = tunisia()
     except OSError as e:
         return print("committers.top unreachable, keeping the last ranking.svg:", e)
+    others = [n for user, n in users if user.lower() != USER]
+    note = "most active GitHub users" if len(others) < len(users) else "where my count places, not listed yet"
     if len(others) < 100:
         return print("committers.top changed its page, keeping the last ranking.svg")
     place = 1 + sum(n > total for n in others)
     top = min((100 - p for p, d in GITCLEAR if days >= d), default=100)
     o = [text(f"#{place}", 60, 142, 104, "#F2B84B", 700, extra='class="fade"'), text("in Tunisia", 66, 188, 27, "#F0F3F6", 700),
-         text("most active GitHub users", 66, 220, 19, "#A9B4C0"),
+         text(note, 66, 220, 19, "#A9B4C0"),
          text(f"Top {top}%", 640, 142, 104, "#5CC8B0", 700, extra='class="fade" style="animation-delay:.3s"'), text("worldwide", 646, 188, 27, "#F0F3F6", 700),
          text("developers, by active days per year", 646, 220, 19, "#A9B4C0")]
     ladder = sorted(others + [total], reverse=True)[:80]

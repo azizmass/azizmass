@@ -33,7 +33,7 @@ I design and build AI systems end to end: the agents, the backends they run on, 
 
 | Number | Source |
 | --- | --- |
-| #17 in Tunisia | [committers.top](https://committers.top/tunisia_private), most active GitHub users in Tunisia. This is where my contribution count places on their list. |
+| #17 in Tunisia | [committers.top](https://committers.top/tunisia_private), most active GitHub users in Tunisia. This is where my contribution count places on their list; the card says so until I am listed there. |
 | Top 10% worldwide | [GitClear](https://www.gitclear.com/research_studies/git_commit_count_percentiles_annual_days_active_from_largest_data_set), 578,917 developer-years. Their 90th percentile is about 246 days with a commit per year. I had 284 as of 31 December 2026; the card shows all my active days, which also count pull requests and issues. |
 | Total contributions and streaks | GitHub, and you can check them on [Streak Stats](https://streak-stats.demolab.com/?user=azizmass). |
 | Contributions in the last year | GitHub, and you can check them on [GitHub Contributions API](https://github-contributions-api.jogruber.de/v4/azizmass?y=last). |
