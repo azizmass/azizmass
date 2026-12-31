@@ -8,10 +8,6 @@ I design and build AI systems end to end: the agents, the backends they run on, 
 
 <sub>Active means at least one contribution in the last year. <a href="#sources">How this was measured</a>.</sub>
 
-## How I build
-
-<img src="system.svg" width="100%" alt="Animated diagram: a question goes from you to the web app, API and agent, which calls models, tools and data, then the answer comes back.">
-
 ## My last year in code
 
 <img src="stats.svg" width="100%" alt="Animated 3D skyline of my GitHub contributions over the last year, with streaks and yearly totals.">

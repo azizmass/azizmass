@@ -1,4 +1,4 @@
-"""Draws the hand-written cards: banner.svg, system.svg and toolbox.svg. Run after editing the text here."""
+"""Draws the hand-written cards: banner.svg and toolbox.svg. Run after editing the text here."""
 from stats import save, text
 
 INK, MUTED, AMBER, BLUE, TEAL, CORAL = "#F0F3F6", "#A9B4C0", "#F2B84B", "#7FB0FF", "#5CC8B0", "#EF7B6C"
@@ -34,44 +34,6 @@ def banner():
 @keyframes blink{50%{opacity:0}}""")
 
 
-def system():
-    wires, nodes = [], []
-
-    def node(x, y, w, title, sub, color, cls=""):
-        nodes.append(f'<rect class="{cls}" x="{x}" y="{y - 44}" width="{w}" height="88" rx="10" fill="#1A2029" stroke="{color}" stroke-width="2.5"/>')
-        nodes.append(text(title, x + 16, y - 6, 23, color, 700) + text(sub, x + 16, y + 24, 17, "#D5DCE3"))
-
-    def wire(d, color, *legs):
-        wires.append(f'<path fill="none" stroke="#364150" stroke-width="2.5" d="{d}"/>')
-        for leg in legs:
-            wires.append(f'<circle class="{leg}" r="7" fill="{color}" style="offset-path:path(\'{d}\')"/>')
-
-    wire("M120 252H770", AMBER, "p ask", "p ask2")
-    wire("M770 278H120", TEAL, "p answer", "p answer2")
-    for y, color in ((125, BLUE), (265, CORAL), (405, TEAL)):
-        wire(f"M850 265C905 265 895 {y} 950 {y}", color, "p call", "p result")
-    node(48, 265, 124, "You", "a question", INK)
-    node(232, 265, 164, "Web app", "Next.js", BLUE)
-    node(466, 265, 164, "API", "FastAPI", TEAL)
-    node(692, 265, 164, "Agent", "LangChain", AMBER, "think")
-    node(950, 125, 200, "Models", "OpenAI, Claude", BLUE)
-    node(950, 265, 200, "Tools", "code, search", CORAL)
-    node(950, 405, 200, "Data", "PostgreSQL", TEAL)
-    box = '<rect x="438" y="162" width="446" height="190" rx="14" fill="none" stroke="#566273" stroke-width="2" stroke-dasharray="7 7"/>'
-    save("system.svg", 510, "How an AI system I build fits together: you, web app, API, agent, then models, tools and data, and the answer back.",
-         [text("One question, end to end", 48, 74, 26, INK, 700), box, text("Docker", 456, 190, 17, MUTED), *wires, *nodes], '''
-.p{offset-rotate:0deg;opacity:0}
-.ask,.ask2{animation:ask 7s linear infinite}.answer,.answer2{animation:answer 7s linear infinite}
-.call{animation:call 7s ease-in-out infinite}.result{animation:result 7s ease-in-out infinite}
-.ask2,.answer2{animation-delay:.18s;fill-opacity:.45}
-.think{animation:think 7s infinite}
-@keyframes ask{0%{offset-distance:0%;opacity:1}30%{offset-distance:100%;opacity:1}30.1%,100%{offset-distance:100%;opacity:0}}
-@keyframes call{0%,32%{offset-distance:0%;opacity:0}32.1%{opacity:1}46%{offset-distance:100%;opacity:1}46.1%,100%{offset-distance:100%;opacity:0}}
-@keyframes result{0%,50%{offset-distance:100%;opacity:0}50.1%{opacity:1}64%{offset-distance:0%;opacity:1}64.1%,100%{offset-distance:0%;opacity:0}}
-@keyframes answer{0%,67%{offset-distance:0%;opacity:0}67.1%{opacity:1}96%{offset-distance:100%;opacity:1}96.1%,100%{offset-distance:100%;opacity:0}}
-@keyframes think{0%,28%,70%,100%{fill:#1A2029}34%,64%{fill:#4A3A1C}}''')
-
-
 def toolbox():
     # Repositories committed to and active in 2026, private ones included. Counted by hand on 2026-12-31.
     langs, repos = [("Python", 13), ("TypeScript", 12), ("JavaScript", 12), ("Docker", 10), ("CSS", 10), ("Shell", 6)], 26
@@ -104,5 +66,4 @@ def toolbox():
 
 if __name__ == "__main__":
     banner()
-    system()
     toolbox()
