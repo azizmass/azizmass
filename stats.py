@@ -1,4 +1,4 @@
-"""Draws stats.svg and rhythm.svg from the public GitHub contribution calendar. Needs GH_TOKEN."""
+"""Draws stats.svg, rhythm.svg and rank.svg from the public GitHub contribution calendar. Needs GH_TOKEN."""
 import collections, datetime as dt, json, os, re, urllib.request
 
 USER = "azizmass"
@@ -82,7 +82,7 @@ def skyline(weeks, top):
     return "".join(out)
 
 
-def save(name, height, label, o):
+def save(name, height, label, o, css=""):
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {height}" role="img" aria-labelledby="t"><title id="t">{label}</title>
 <style>
 .rise{{animation:rise .9s cubic-bezier(.2,1.3,.4,1) backwards}}
@@ -99,11 +99,13 @@ def save(name, height, label, o):
 @keyframes reel{{from{{transform:translateY(var(--r))}}}}
 @keyframes bar{{from{{transform:scaleX(0)}}}}
 @keyframes fade{{from{{opacity:0}}}}
+{css}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
 </style>
 <rect width="1200" height="{height}" rx="16" fill="#12161C"/>
+<clipPath id="card"><rect width="1200" height="{height}" rx="16"/></clipPath><g clip-path="url(#card)">
 {chr(10).join(o)}
-</svg>
+</g></svg>
 '''
     open(name, "w").write(svg)
 
@@ -149,6 +151,31 @@ def rhythm(days, all_time, previous):
     save("rhythm.svg", 540, label, o)
 
 
+def percentile(total):
+    """Place among sample.json: yearly contributions of random GitHub accounts that had at least one."""
+    sample = json.load(open("sample.json"))
+    above = sum(c > total for c in sample)
+    pct = -(-100 * (above + 1) // (len(sample) + 1))
+    me, columns = len(sample) - above, [""] * 38
+    for i in range(len(sample) + 1):
+        x, y = 566 + i % 38 * 15.3, 66 + i // 38 * 15.3
+        if i != me:
+            columns[i % 38] += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.6" fill="{"#5CC8B0" if i < me else "#EF7B6C"}"/>'
+        else:
+            mine = f'<circle class="ring" cx="{x:.1f}" cy="{y:.1f}" r="9" fill="none" stroke="#F2B84B" stroke-width="3"/><circle cx="{x:.1f}" cy="{y:.1f}" r="9" fill="#F2B84B"/>'
+    o = [f'<g class="col" style="animation-delay:{i * .07:.2f}s">{c}</g>' for i, c in enumerate(columns)] + [mine]
+    o += [text(f"Top {pct}%", 60, 172, 112, "#F2B84B", 700, extra='class="fade"'),
+          text("of active GitHub accounts", 66, 222, 25, "#F0F3F6", 700),
+          text("by contributions in the last year", 66, 256, 21, "#A9B4C0"),
+          text(f"Ahead of {me} of {len(sample)}", 66, 330, 25, "#5CC8B0", 700),
+          text("Each dot is a random active account.", 66, 362, 19, "#A9B4C0"), text("The gold one is me.", 66, 388, 19, "#A9B4C0")]
+    save("rank.svg", 440, f"Top {pct}% of active GitHub accounts by contributions in the last year: ahead of {me} of {len(sample)} randomly sampled active accounts.", o, """
+.col{animation:col 4s ease-in-out infinite}
+.ring{transform-box:fill-box;transform-origin:center;animation:ring 1.8s ease-out infinite}
+@keyframes col{0%,40%,100%{opacity:.42}15%{opacity:1}}
+@keyframes ring{from{opacity:1}to{opacity:0;transform:scale(3.4)}}""")
+
+
 def main():
     today = dt.datetime.now(dt.timezone.utc)
     this_year = today.year
@@ -192,6 +219,7 @@ def main():
     label = f"{total} contributions in the last year, {active} active days, longest streak {longest} days, best day {max(counts)}. " + ", ".join(f"{y}: {n:,}" for y, n in shown)
     save("stats.svg", 710, label, o)
     all_time = sum(user[f"y{y}"]["contributionCalendar"]["totalContributions"] for y in range(FIRST_YEAR, this_year + 1))
+    percentile(now["totalContributions"])
     rhythm([d for w in weeks for d in w], all_time, user["before"]["contributionCalendar"]["totalContributions"])
     print(label, "| rank:", place)
 

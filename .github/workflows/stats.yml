@@ -14,8 +14,14 @@ jobs:
       - run: python3 stats.py
         env:
           GH_TOKEN: ${{ github.token }}
+      - uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3
+        with:
+          github_user_name: azizmass
+          outputs: |
+            snake-dark.svg?color_snake=#F2B84B&color_dots=#1F2731,#23504A,#328173,#46A893,#5CC8B0
+            snake-light.svg?color_snake=#C98A12&color_dots=#E6EAEE,#B5E3D8,#7FCDBB,#3FA48F,#1F7565
       - run: |
-          git add stats.svg rhythm.svg
+          git add stats.svg rhythm.svg rank.svg snake-dark.svg snake-light.svg
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
