@@ -1,4 +1,4 @@
-"""Draws stats.svg, rhythm.svg and rank.svg from the public GitHub contribution calendar. Needs GH_TOKEN."""
+"""Draws stats.svg, rhythm.svg and ranking.svg from the public GitHub contribution calendar. Needs GH_TOKEN."""
 import collections, datetime as dt, json, os, re, urllib.request
 
 USER = "azizmass"
@@ -156,9 +156,9 @@ def ranking(total, days):
     try:
         others = [n for user, n in tunisia() if user.lower() != USER]
     except OSError as e:
-        return print("committers.top unreachable, keeping the last rank.svg:", e)
+        return print("committers.top unreachable, keeping the last ranking.svg:", e)
     if len(others) < 100:
-        return print("committers.top changed its page, keeping the last rank.svg")
+        return print("committers.top changed its page, keeping the last ranking.svg")
     place = 1 + sum(n > total for n in others)
     top = min((100 - p for p, d in GITCLEAR if days >= d), default=100)
     o = [text(f"#{place}", 60, 142, 104, "#F2B84B", 700, extra='class="fade"'), text("in Tunisia", 66, 188, 27, "#F0F3F6", 700),
@@ -180,7 +180,7 @@ def ranking(total, days):
             o.append(text(str(d), x + 1, 430 - h - 10, 18, "#5CC8B0", 700))
     o += [text("top 80 of the list", 66, 454, 17, "#A9B4C0"), text("Source: committers.top", 66, 492, 16, "#8B97A5"),
           text("percentile. Source: GitClear, 578,917 developer-years", 646, 492, 16, "#8B97A5")]
-    save("rank.svg", 520, f"My contributions place #{place} on the committers.top list of most active GitHub users in Tunisia. {days} days coding in a year is in the top {top}% of developers worldwide in GitClear's study.", o, """
+    save("ranking.svg", 520, f"My contributions place #{place} on the committers.top list of most active GitHub users in Tunisia. {days} days coding in a year is in the top {top}% of developers worldwide in GitClear's study.", o, """
 .up{transform-box:fill-box;transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.9,.3,1) backwards}
 .me{animation:grow .9s cubic-bezier(.2,.9,.3,1) backwards,glow 2.4s 2s ease-in-out infinite}
 @keyframes grow{from{transform:scaleY(0)}}

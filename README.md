@@ -4,7 +4,7 @@ I design and build AI systems end to end: the agents, the backends they run on, 
 
 ## Where I stand
 
-<img src="rank.svg" width="100%" alt="My contributions place 17th among the most active GitHub users in Tunisia (committers.top), and my days coding per year are in the top 10% of developers worldwide (GitClear).">
+<img src="ranking.svg" width="100%" alt="My contributions place 17th among the most active GitHub users in Tunisia (committers.top), and my days coding per year are in the top 10% of developers worldwide (GitClear).">
 
 <sub>Rankings by <a href="https://committers.top/tunisia_private">committers.top</a> and <a href="https://www.gitclear.com/research_studies/git_commit_count_percentiles_annual_days_active_from_largest_data_set">GitClear</a>. <a href="#sources">Details</a>.</sub>
 

@@ -21,7 +21,7 @@ jobs:
             snake-dark.svg?color_snake=#F2B84B&color_dots=#1F2731,#23504A,#328173,#46A893,#5CC8B0
             snake-light.svg?color_snake=#C98A12&color_dots=#E6EAEE,#B5E3D8,#7FCDBB,#3FA48F,#1F7565
       - run: |
-          git add stats.svg rhythm.svg rank.svg snake-dark.svg snake-light.svg
+          git add stats.svg rhythm.svg ranking.svg snake-dark.svg snake-light.svg
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
