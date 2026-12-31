@@ -1,5 +1,5 @@
-"""Draws stats.svg from the public GitHub contribution calendar. Needs GH_TOKEN."""
-import datetime as dt, json, os, re, urllib.request
+"""Draws stats.svg and rhythm.svg from the public GitHub contribution calendar. Needs GH_TOKEN."""
+import collections, datetime as dt, json, os, re, urllib.request
 
 USER = "azizmass"
 FIRST_YEAR = 2022
@@ -82,11 +82,80 @@ def skyline(weeks, top):
     return "".join(out)
 
 
+def save(name, height, label, o):
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {height}" role="img" aria-labelledby="t"><title id="t">{label}</title>
+<style>
+.rise{{animation:rise .9s cubic-bezier(.2,1.3,.4,1) backwards}}
+.wave{{animation:wave 6s ease-in-out infinite}}
+.reel{{animation:reel 2.2s cubic-bezier(.15,.85,.2,1) backwards}}
+.bar{{transform-box:fill-box;animation:bar 1.1s cubic-bezier(.2,.8,.2,1) backwards}}
+.fade{{animation:fade .7s backwards}}
+.line{{fill:none;stroke:#7FB0FF;stroke-width:4;stroke-dasharray:100;animation:draw 2s cubic-bezier(.5,0,.2,1) backwards}}
+.run{{opacity:0;animation:run 5s 2.2s ease-in-out infinite}}
+@keyframes draw{{from{{stroke-dashoffset:100}}}}
+@keyframes run{{0%{{offset-distance:0%;opacity:0}}8%,72%{{opacity:1}}80%,100%{{offset-distance:100%;opacity:0}}}}
+@keyframes rise{{from{{opacity:0;transform:translateY(90px)}}}}
+@keyframes wave{{0%,16%,100%{{transform:none}}8%{{transform:translateY(-16px)}}}}
+@keyframes reel{{from{{transform:translateY(var(--r))}}}}
+@keyframes bar{{from{{transform:scaleX(0)}}}}
+@keyframes fade{{from{{opacity:0}}}}
+@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
+</style>
+<rect width="1200" height="{height}" rx="16" fill="#12161C"/>
+{chr(10).join(o)}
+</svg>
+'''
+    open(name, "w").write(svg)
+
+
+def rhythm(days, all_time, previous):
+    months, weekdays = collections.Counter(), collections.Counter()
+    for d in days:
+        months[d["date"][:7]] += d["contributionCount"]
+        weekdays[dt.date.fromisoformat(d["date"]).weekday()] += d["contributionCount"]
+    shown = sorted(months.items())[-12:]
+    peak, day_peak = max(months.values()) or 1, max(weekdays.values()) or 1
+    top_month = max(shown, key=lambda m: m[1])[0]
+    pts = [(84 + i * 52, 330 - 190 * n / peak) for i, (_, n) in enumerate(shown)]
+    line = f"M{pts[0][0]} {pts[0][1]:.0f}" + "".join(
+        f"C{a + 26} {b:.0f} {c - 26} {d:.0f} {c} {d:.0f}" for (a, b), (c, d) in zip(pts, pts[1:]))
+    o = [text("Contributions by month", 72, 76, 24, "#F0F3F6", 700), text("By weekday", 780, 76, 24, "#F0F3F6", 700),
+         f'<path class="fade" style="animation-delay:1.4s" fill="#7FB0FF" fill-opacity=".14" d="{line}V330H84Z"/>',
+         f'<path class="line" pathLength="100" d="{line}"/>',
+         f'<circle class="run" r="9" fill="#F0F3F6" style="offset-path:path(\'{line}\')"/>']
+    for i, ((x, y), (m, n)) in enumerate(zip(pts, shown)):
+        hot = m == top_month
+        name = dt.date.fromisoformat(m + "-01").strftime("%b")
+        o.append(f'<circle class="fade" style="animation-delay:{.3 + i * .12:.2f}s" cx="{x}" cy="{y:.0f}" r="{8 if hot else 5}" fill="{"#F2B84B" if hot else "#12161C"}" stroke="{"#F2B84B" if hot else "#7FB0FF"}" stroke-width="3"/>')
+        o.append(text(name, x - 16, 364, 18, "#F2B84B" if hot else "#A9B4C0"))
+        if hot:
+            o.append(text(f"{n:,}", x - 6 * len(f"{n:,}"), y - 20, 20, "#F2B84B", 700))
+    for i, name in enumerate(("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")):
+        y, n = 128 + i * 39, weekdays[i]
+        w = max(4, 210 * n / day_peak)
+        o.append(text(name, 780, y, 20, "#A9B4C0"))
+        o.append(f'<rect class="bar" style="animation-delay:{.4 + i * .12:.2f}s" x="836" y="{y - 17}" width="{w:.0f}" height="20" rx="3" fill="{"#F2B84B" if n == day_peak else "#EF7B6C"}"/>')
+        o.append(text(f"{n:,}", 848 + w, y, 20, "#F0F3F6", 700, extra=f'class="fade" style="animation-delay:{1 + i * .12:.2f}s"'))
+    total = sum(d["contributionCount"] for d in days)
+    active = sum(d["contributionCount"] > 0 for d in days) or 1
+    tiles = [(f"{all_time:,}", f"all time, since {FIRST_YEAR}"), (f"{total / active:.0f}", "per active day"), (f"{peak:,}", "best month")]
+    if previous:
+        tiles.insert(1, (f"{total / previous:.1f}x", "vs the year before"))
+    for i, (n, label) in enumerate(tiles):
+        x = 72 + i * 285
+        o.append(text(n, x, 458, 52, ("#F2B84B", "#5CC8B0", "#7FB0FF", "#EF7B6C")[i], 700, extra=f'class="fade" style="animation-delay:{1.2 + i * .2:.1f}s"'))
+        o.append(text(label, x, 492, 19, "#A9B4C0"))
+    label = ", ".join(f"{n} {t}" for n, t in tiles)
+    save("rhythm.svg", 540, label, o)
+
+
 def main():
-    this_year = dt.datetime.now(dt.timezone.utc).year
+    today = dt.datetime.now(dt.timezone.utc)
+    this_year = today.year
+    before = [(today - dt.timedelta(days=n)).strftime("%Y-%m-%dT%H:%M:%SZ") for n in (730, 366)]
     cal = "contributionCalendar{totalContributions"
     years = " ".join(f'y{y}:contributionsCollection(from:"{y}-01-01T00:00:00Z",to:"{y}-12-31T23:59:59Z"){{{cal}}}}}' for y in range(FIRST_YEAR, this_year + 1))
-    q = f'{{user(login:"{USER}"){{{years} now:contributionsCollection{{{cal} weeks{{contributionDays{{date contributionCount}}}}}}}}}}}}'
+    q = f'{{user(login:"{USER}"){{{years} before:contributionsCollection(from:"{before[0]}",to:"{before[1]}"){{{cal}}}}} now:contributionsCollection{{{cal} weeks{{contributionDays{{date contributionCount}}}}}}}}}}}}'
     res = json.loads(fetch("https://api.github.com/graphql", json.dumps({"query": q}).encode()))
     if res.get("errors"):
         raise SystemExit(res["errors"])
@@ -121,25 +190,9 @@ def main():
         o.append(text(label, x, 660, 19, "#A9B4C0"))
 
     label = f"{total} contributions in the last year, {active} active days, longest streak {longest} days, best day {max(counts)}. " + ", ".join(f"{y}: {n:,}" for y, n in shown)
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 710" role="img" aria-labelledby="t"><title id="t">{label}</title>
-<style>
-.rise{{animation:rise .9s cubic-bezier(.2,1.3,.4,1) backwards}}
-.wave{{animation:wave 6s ease-in-out infinite}}
-.reel{{animation:reel 2.2s cubic-bezier(.15,.85,.2,1) backwards}}
-.bar{{transform-box:fill-box;animation:bar 1.1s cubic-bezier(.2,.8,.2,1) backwards}}
-.fade{{animation:fade .7s backwards}}
-@keyframes rise{{from{{opacity:0;transform:translateY(90px)}}}}
-@keyframes wave{{0%,16%,100%{{transform:none}}8%{{transform:translateY(-16px)}}}}
-@keyframes reel{{from{{transform:translateY(var(--r))}}}}
-@keyframes bar{{from{{transform:scaleX(0)}}}}
-@keyframes fade{{from{{opacity:0}}}}
-@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
-</style>
-<rect width="1200" height="710" rx="16" fill="#12161C"/>
-{chr(10).join(o)}
-</svg>
-'''
-    open("stats.svg", "w").write(svg)
+    save("stats.svg", 710, label, o)
+    all_time = sum(user[f"y{y}"]["contributionCalendar"]["totalContributions"] for y in range(FIRST_YEAR, this_year + 1))
+    rhythm([d for w in weeks for d in w], all_time, user["before"]["contributionCalendar"]["totalContributions"])
     print(label, "| rank:", place)
 
 
