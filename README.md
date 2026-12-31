@@ -4,9 +4,9 @@ I design and build AI systems end to end: the agents, the backends they run on, 
 
 ## Where I stand
 
-<img src="rank.svg" width="100%" alt="My yearly contributions compared with a random sample of active GitHub accounts. Each dot is one account; the gold one is me.">
+<img src="rank.svg" width="100%" alt="My contributions place 17th among the most active GitHub users in Tunisia (committers.top), and my days coding per year are in the top 10% of developers worldwide (GitClear).">
 
-<sub>Active means at least one contribution in the last year. <a href="#sources">How this was measured</a>.</sub>
+<sub>Rankings by <a href="https://committers.top/tunisia_private">committers.top</a> and <a href="https://www.gitclear.com/research_studies/git_commit_count_percentiles_annual_days_active_from_largest_data_set">GitClear</a>. <a href="#sources">Details</a>.</sub>
 
 ## My last year in code
 
@@ -31,10 +31,12 @@ I design and build AI systems end to end: the agents, the backends they run on, 
 
 ## Sources
 
-| Number | Where it comes from |
+| Number | Source |
 | --- | --- |
-| Top 1% | I sampled 1,866 random GitHub accounts through the [GitHub API](https://docs.github.com/en/graphql) on 31 December 2026. 788 had at least one contribution in the last year, and 1 of those had more than me. That is about 0.1%, with a 95% margin of up to 0.7%, shown as 1%. [Data](sample.json) · [Script](sample.py) |
-| Contributions, streaks, months, weekdays | My [GitHub contribution calendar](https://github.com/azizmass), public and private work included. Redrawn daily by [stats.py](stats.py). |
-| 990+ pull requests | GitHub's count of pull requests I opened, private repos included, on 31 December 2026. |
-| Languages | GitHub's language detection on the 26 repos I committed to that were active in 2026, private ones included. |
-| Snake | The same calendar, drawn by [Platane/snk](https://github.com/Platane/snk). |
+| #17 in Tunisia | [committers.top](https://committers.top/tunisia_private), most active GitHub users in Tunisia. This is where my contribution count places on their list. |
+| Top 10% worldwide | [GitClear](https://www.gitclear.com/research_studies/git_commit_count_percentiles_annual_days_active_from_largest_data_set), 578,917 developer-years. Their 90th percentile is about 246 days with a commit per year. I had 284 as of 31 December 2026; the card shows all my active days, which also count pull requests and issues. |
+| Total contributions and streaks | GitHub, and you can check them on [Streak Stats](https://streak-stats.demolab.com/?user=azizmass). |
+| Contributions in the last year | GitHub, and you can check them on [GitHub Contributions API](https://github-contributions-api.jogruber.de/v4/azizmass?y=last). |
+| Languages | [GitHub Linguist](https://github.com/github-linguist/linguist), across the repos I worked on in 2026. |
+| Pull requests | GitHub, private repos included. |
+| Snake | [Platane/snk](https://github.com/Platane/snk) |

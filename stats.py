@@ -27,15 +27,11 @@ assert streaks([1, 1, 0, 1, 0]) == (1, 2)
 assert streaks([1, 0, 0]) == (0, 1)
 
 
-def rank():
-    """Place on committers.top's Tunisia list, or None when not listed or unreachable."""
-    try:
-        page = fetch("https://committers.top/tunisia_private")
-    except OSError:
-        return None
-    for row in re.findall(r"<tr.*?</tr>", page, re.S):
-        if re.search(rf"github\.com/{USER}\b", row, re.I):
-            return int(re.search(r"(\d+)\.", re.sub(r"<[^>]+>", " ", row))[1])
+def tunisia():
+    """(username, contributions) for everyone on committers.top's Tunisia list, best first."""
+    page = fetch("https://committers.top/tunisia_private")
+    rows = [(re.search(r"github\.com/([\w-]+)", r), re.findall(r"<td[^>]*>\s*([\d,]+)\s*</td>", r)) for r in re.findall(r"<tr.*?</tr>", page, re.S)]
+    return [(u[1], int(n[-1].replace(",", ""))) for u, n in rows if u and n]
 
 
 def text(s, x, y, size, fill, weight=400, anchor="start", extra=""):
@@ -152,30 +148,43 @@ def rhythm(days, all_time, previous):
     save("rhythm.svg", 540, label, o)
 
 
-def percentile(total):
-    """Place among sample.json: yearly contributions of random GitHub accounts that had at least one."""
-    sample = json.load(open("sample.json"))
-    above = sum(c > total for c in sample)
-    pct = -(-100 * (above + 1) // (len(sample) + 1))
-    me, columns = len(sample) - above, [""] * 38
-    for i in range(len(sample) + 1):
-        x, y = 566 + i % 38 * 15.3, 66 + i // 38 * 15.3
-        if i != me:
-            columns[i % 38] += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.6" fill="{"#5CC8B0" if i < me else "#EF7B6C"}"/>'
-        else:
-            mine = f'<circle class="ring" cx="{x:.1f}" cy="{y:.1f}" r="9" fill="none" stroke="#F2B84B" stroke-width="3"/><circle cx="{x:.1f}" cy="{y:.1f}" r="9" fill="#F2B84B"/>'
-    o = [f'<g class="col" style="animation-delay:{i * .07:.2f}s">{c}</g>' for i, c in enumerate(columns)] + [mine]
-    o += [text(f"Top {pct}%", 60, 172, 112, "#F2B84B", 700, extra='class="fade"'),
-          text("of active GitHub accounts", 66, 222, 25, "#F0F3F6", 700),
-          text("by contributions in the last year", 66, 256, 21, "#A9B4C0"),
-          text(f"Ahead of {me} of {len(sample)}", 66, 330, 25, "#5CC8B0", 700),
-          text("Each dot is a random active account.", 66, 362, 19, "#A9B4C0"), text("The gold one is me.", 66, 388, 19, "#A9B4C0")]
-    o.append(text("Source: GitHub API, random sample, Dec 2026", 66, 420, 15, "#8B97A5"))
-    save("rank.svg", 440, f"Top {pct}% of active GitHub accounts by contributions in the last year: ahead of {me} of {len(sample)} randomly sampled active accounts.", o, """
-.col{animation:col 4s ease-in-out infinite}
-.ring{transform-box:fill-box;transform-origin:center;animation:ring 1.8s ease-out infinite}
-@keyframes col{0%,40%,100%{opacity:.42}15%{opacity:1}}
-@keyframes ring{from{opacity:1}to{opacity:0;transform:scale(3.4)}}""")
+# Days with a commit per year at each percentile, read off GitClear's chart of 578,917 developer-years.
+GITCLEAR = [(10, 75), (20, 96), (30, 116), (40, 136), (50, 156), (60, 176), (70, 196), (80, 217), (90, 246), (99, 332)]
+
+
+def ranking(total, days):
+    try:
+        others = [n for user, n in tunisia() if user.lower() != USER]
+    except OSError as e:
+        return print("committers.top unreachable, keeping the last rank.svg:", e)
+    if len(others) < 100:
+        return print("committers.top changed its page, keeping the last rank.svg")
+    place = 1 + sum(n > total for n in others)
+    top = min((100 - p for p, d in GITCLEAR if days >= d), default=100)
+    o = [text(f"#{place}", 60, 142, 104, "#F2B84B", 700, extra='class="fade"'), text("in Tunisia", 66, 188, 27, "#F0F3F6", 700),
+         text("most active GitHub users", 66, 220, 19, "#A9B4C0"),
+         text(f"Top {top}%", 640, 142, 104, "#5CC8B0", 700, extra='class="fade" style="animation-delay:.3s"'), text("worldwide", 646, 188, 27, "#F0F3F6", 700),
+         text("developers, by active days per year", 646, 220, 19, "#A9B4C0")]
+    ladder = sorted(others + [total], reverse=True)[:80]
+    for i, n in enumerate(ladder):
+        h, me = 170 * n / ladder[0], i == place - 1
+        o.append(f'<rect class="up{" me" if me else ""}" style="animation-delay:{i * .015:.2f}s" x="{66 + i * 6.1:.1f}" y="{430 - h:.0f}" width="{8 if me else 4.2}" height="{h:.0f}" rx="1.5" fill="{"#F2B84B" if me else "#3A4757"}"/>')
+    o.append(text("me", 66 + (place - 1) * 6.1 - 8, 430 - 170 * total / ladder[0] - 12, 20, "#F2B84B", 700))
+    bars = sorted(GITCLEAR + [("me", days)], key=lambda b: b[1])
+    for i, (p, d) in enumerate(bars):
+        h, me = 170 * d / max(332, days), p == "me"
+        x = 646 + i * 44
+        o.append(f'<rect class="up{" me" if me else ""}" style="animation-delay:{.4 + i * .07:.2f}s" x="{x}" y="{430 - h:.0f}" width="34" height="{h:.0f}" rx="3" fill="{"#5CC8B0" if me else "#3A4757"}"/>')
+        o.append(text(str(p), x + 5, 454, 17, "#5CC8B0" if me else "#A9B4C0", 700 if me else 400))
+        if me:
+            o.append(text(str(d), x + 1, 430 - h - 10, 18, "#5CC8B0", 700))
+    o += [text("top 80 of the list", 66, 454, 17, "#A9B4C0"), text("Source: committers.top", 66, 492, 16, "#8B97A5"),
+          text("percentile. Source: GitClear, 578,917 developer-years", 646, 492, 16, "#8B97A5")]
+    save("rank.svg", 520, f"My contributions place #{place} on the committers.top list of most active GitHub users in Tunisia. {days} days coding in a year is in the top {top}% of developers worldwide in GitClear's study.", o, """
+.up{transform-box:fill-box;transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.9,.3,1) backwards}
+.me{animation:grow .9s cubic-bezier(.2,.9,.3,1) backwards,glow 2.4s 2s ease-in-out infinite}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes glow{50%{opacity:.45}}""")
 
 
 def main():
@@ -198,9 +207,6 @@ def main():
 
     o = [skyline(weeks, max(counts) or 1), odometer(total, 1132, 142, 118)]
     o.append(text("contributions in the last year", 1128, 186, 24, "#D5DCE3", anchor="end"))
-    place = rank()
-    if place:
-        o.append(text(f"#{place} in Tunisia on committers.top", 1128, 224, 22, "#5CC8B0", 700, "end", 'class="fade"'))
 
     shown = [(y, user[f"y{y}"]["contributionCalendar"]["totalContributions"]) for y in range(FIRST_YEAR, this_year + 1)][-5:]
     peak = max(n for _, n in shown) or 1
@@ -222,9 +228,9 @@ def main():
     o.append(text(f"Source: GitHub contribution calendar, {dt.date.today()}", 1128, 692, 15, "#8B97A5", anchor="end"))
     save("stats.svg", 710, label, o)
     all_time = sum(user[f"y{y}"]["contributionCalendar"]["totalContributions"] for y in range(FIRST_YEAR, this_year + 1))
-    percentile(now["totalContributions"])
+    ranking(now["totalContributions"], active)
     rhythm([d for w in weeks for d in w], all_time, user["before"]["contributionCalendar"]["totalContributions"])
-    print(label, "| rank:", place)
+    print(label)
 
 
 if __name__ == "__main__":
