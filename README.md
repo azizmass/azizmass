@@ -6,7 +6,7 @@ I design and build AI systems end to end: the agents, the backends they run on, 
 
 <img src="rank.svg" width="100%" alt="My yearly contributions compared with a random sample of active GitHub accounts. Each dot is one account; the gold one is me.">
 
-<sub>Measured on 788 randomly picked accounts with at least one contribution in the year to December 2026. <a href="sample.json">See the data</a>.</sub>
+<sub>Active means at least one contribution in the last year. <a href="#sources">How this was measured</a>.</sub>
 
 ## How I build
 
@@ -33,4 +33,12 @@ I design and build AI systems end to end: the agents, the backends they run on, 
 
 [Connect with me on LinkedIn](https://www.linkedin.com/in/aziz-masmoudi/)
 
-<sub>Stats and snake redraw themselves every day.</sub>
+## Sources
+
+| Number | Where it comes from |
+| --- | --- |
+| Top 1% | I sampled 1,866 random GitHub accounts through the [GitHub API](https://docs.github.com/en/graphql) on 31 December 2026. 788 had at least one contribution in the last year, and 1 of those had more than me. That is about 0.1%, with a 95% margin of up to 0.7%, shown as 1%. [Data](sample.json) · [Script](sample.py) |
+| Contributions, streaks, months, weekdays | My [GitHub contribution calendar](https://github.com/azizmass), public and private work included. Redrawn daily by [stats.py](stats.py). |
+| 990+ pull requests | GitHub's count of pull requests I opened, private repos included, on 31 December 2026. |
+| Languages | GitHub's language detection on the 26 repos I committed to that were active in 2026, private ones included. |
+| Snake | The same calendar, drawn by [Platane/snk](https://github.com/Platane/snk). |

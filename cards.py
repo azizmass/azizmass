@@ -75,7 +75,8 @@ def system():
 def toolbox():
     # Repositories committed to and active in 2026, private ones included. Counted by hand on 2026-12-31.
     langs, repos = [("Python", 13), ("TypeScript", 12), ("JavaScript", 12), ("Docker", 10), ("CSS", 10), ("Shell", 6)], 26
-    o = [text(f"Languages across {repos} repos in 2026", 48, 74, 26, INK, 700)]
+    o = [text(f"Languages across {repos} repos in 2026", 48, 74, 26, INK, 700),
+         text("Source: GitHub language detection, Dec 2026", 1152, 74, 15, "#8B97A5", anchor="end")]
     for i, (name, n) in enumerate(langs):
         x, y = 48 + i % 2 * 570, 128 + i // 2 * 44
         color = (BLUE, AMBER, TEAL, CORAL)[i % 4]

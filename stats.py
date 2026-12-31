@@ -148,6 +148,7 @@ def rhythm(days, all_time, previous):
         o.append(text(n, x, 458, 52, ("#F2B84B", "#5CC8B0", "#7FB0FF", "#EF7B6C")[i], 700, extra=f'class="fade" style="animation-delay:{1.2 + i * .2:.1f}s"'))
         o.append(text(label, x, 492, 19, "#A9B4C0"))
     label = ", ".join(f"{n} {t}" for n, t in tiles)
+    o.append(text(f"Source: GitHub contribution calendar, {dt.date.today()}", 1128, 524, 15, "#8B97A5", anchor="end"))
     save("rhythm.svg", 540, label, o)
 
 
@@ -169,6 +170,7 @@ def percentile(total):
           text("by contributions in the last year", 66, 256, 21, "#A9B4C0"),
           text(f"Ahead of {me} of {len(sample)}", 66, 330, 25, "#5CC8B0", 700),
           text("Each dot is a random active account.", 66, 362, 19, "#A9B4C0"), text("The gold one is me.", 66, 388, 19, "#A9B4C0")]
+    o.append(text("Source: GitHub API, random sample, Dec 2026", 66, 420, 15, "#8B97A5"))
     save("rank.svg", 440, f"Top {pct}% of active GitHub accounts by contributions in the last year: ahead of {me} of {len(sample)} randomly sampled active accounts.", o, """
 .col{animation:col 4s ease-in-out infinite}
 .ring{transform-box:fill-box;transform-origin:center;animation:ring 1.8s ease-out infinite}
@@ -217,6 +219,7 @@ def main():
         o.append(text(label, x, 660, 19, "#A9B4C0"))
 
     label = f"{total} contributions in the last year, {active} active days, longest streak {longest} days, best day {max(counts)}. " + ", ".join(f"{y}: {n:,}" for y, n in shown)
+    o.append(text(f"Source: GitHub contribution calendar, {dt.date.today()}", 1128, 692, 15, "#8B97A5", anchor="end"))
     save("stats.svg", 710, label, o)
     all_time = sum(user[f"y{y}"]["contributionCalendar"]["totalContributions"] for y in range(FIRST_YEAR, this_year + 1))
     percentile(now["totalContributions"])
